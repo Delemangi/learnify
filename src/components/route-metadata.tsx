@@ -1,31 +1,11 @@
 import { useEffect } from 'react';
 import { matchPath, useLocation } from 'react-router-dom';
 
-const SITE = 'https://learnify.mk';
-const HOME_DESCRIPTION =
-  'Learnify.mk нуди приватни часови за предмети од ФИНКИ со фокус на подобро разбирање, поефикасна подготовка и полесно положување испити.';
-
-const metadataByPath: Record<
-  string,
-  { description: string; index: boolean; title: string }
-> = {
-  '/': {
-    description: HOME_DESCRIPTION,
-    index: true,
-    title: 'Learnify.mk | Приватни часови за ФИНКИ',
-  },
-  '/about': {
-    description:
-      'Запознај го тимот на Learnify.mk и дознај како им помагаме на студентите на ФИНКИ.',
-    index: true,
-    title: 'За нас | Learnify.mk',
-  },
-  '/banner': {
-    description: 'Креирај и преземи банер со Learnify.mk генераторот.',
-    index: false,
-    title: 'Генератор на банери | Learnify.mk',
-  },
-};
+import {
+  METADATA_BY_PATH,
+  NOT_FOUND_METADATA,
+  SITE,
+} from '@/data/route-metadata';
 
 const setMeta = (name: string, content: string) => {
   let element = document.head.querySelector<HTMLMetaElement>(
@@ -59,14 +39,13 @@ export const RouteMetadata = () => {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    const canonicalPath = Object.keys(metadataByPath).find((path) =>
+    const canonicalPath = Object.keys(METADATA_BY_PATH).find((path) =>
       matchPath({ end: true, path }, pathname),
     );
-    const metadata = canonicalPath ? metadataByPath[canonicalPath] : undefined;
-    const title = metadata?.title ?? 'Страницата не е пронајдена | Learnify.mk';
-    const description =
-      metadata?.description ??
-      'Побарај часови за ФИНКИ или врати се на почетната страница на Learnify.mk.';
+    const metadata = canonicalPath
+      ? METADATA_BY_PATH[canonicalPath]
+      : undefined;
+    const { description, title } = metadata ?? NOT_FOUND_METADATA;
     const canonical = document.head.querySelector<HTMLLinkElement>(
       'link[rel="canonical"]',
     );
